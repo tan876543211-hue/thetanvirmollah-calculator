@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Position Size Calculator</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f8f9fa; display: flex; justify-content: center; padding: 15px; margin: 0; }
+        .calc-wrapper { width: 100%; max-width: 450px; background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .calc-header { padding: 15px; text-align: center; border-bottom: 1px solid #eee; background: #fff; }
+        .calc-header h2 { margin: 0; font-size: 22px; color: #333; font-weight: 600; }
+        .calc-body { padding: 20px; }
+        .section-label { font-weight: bold; font-size: 15px; color: #444; margin-bottom: 15px; display: block; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 14px; color: #666; margin-bottom: 6px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 3px; font-size: 15px; box-sizing: border-box; background-color: #fff; color: #333; }
+        input:focus { border-color: #f39c12; outline: none; }
+        .btn-row { display: flex; gap: 10px; margin-top: 15px; }
+        button { flex: 1; padding: 12px; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; border: none; }
+        .btn-reset { background: #e9ecef; color: #495057; }
+        .btn-calc { background: #f39c12; color: #fff; }
+        .btn-calc:hover { background: #e67e22; }
+        .results-box { margin-top: 25px; border-top: 1px solid #ddd; padding-top: 15px; display: none; }
+        .res-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f8f9fa; font-size: 15px; }
+        .res-val { font-weight: bold; color: #333; }
+        .lot-val { color: #d35400; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="calc-wrapper">
+    <div class="calc-header">
+        <h2>Position Size Calculator</h2>
+    </div>
+    <div class="calc-body">
+        <span class="section-label">Values</span>
+        
+        <div class="form-group">
+            <label>Currency Pair:</label>
+            <select id="pair">
+                <option value="10">EURUSD</option>
+                <option value="10">GBPUSD</option>
+                <option value="10">AUDUSD</option>
+                <option value="7.3">USDJPY</option>
+                <option value="10">XAUUSD (Gold)</option>
+                <option value="6.8">USDCAD</option>
+                <option value="10.5">USDCHF</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Account Currency:</label>
+            <select id="currency"><option value="USD">USD</option></select>
+        </div>
+
+        <div class="form-group">
+            <label>Account Size:</label>
+            <input type="number" id="accSize" value="44" step="any">
+        </div>
+
+        <div class="form-group">
+            <label>Risk Ratio, %:</label>
+            <input type="number" id="riskRatio" value="3" step="any">
+        </div>
+
+        <div class="form-group">
+            <label>Stop-Loss, Pips:</label>
+            <input type="number" id="slPips" value="10" step="any">
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-reset" onclick="resetCalc()">Reset</button>
+            <button class="btn-calc" onclick="calculate()">Calculate</button>
+        </div>
+
+        <div class="results-box" id="results">
+            <span class="section-label">Results</span>
+            <div class="res-row">
+                <span>Money, USD</span>
+                <span class="res-val" id="resMoney">0.00</span>
+            </div>
+            <div class="res-row">
+                <span>Lots</span>
+                <span class="res-val lot-val" id="resLots">0.00</span>
+            </div>
+            <div class="res-row">
+                <span>Units</span>
+                <span class="res-val" id="resUnits">0</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const accSize = parseFloat(document.getElementById('accSize').value);
+        const riskRatio = parseFloat(document.getElementById('riskRatio').value);
+        const sl = parseFloat(document.getElementById('slPips').value);
+        const pipValue = parseFloat(document.getElementById('pair').value);
+
+        if (accSize > 0 && riskRatio > 0 && sl > 0) {
+            const moneyRisk = accSize * (riskRatio / 100);
+            const lotSize = moneyRisk / (sl * pipValue);
+            const units = lotSize * 100000;
+
+            document.getElementById('resMoney').innerText = moneyRisk.toFixed(2);
+            document.getElementById('resLots').innerText = lotSize.toFixed(2);
+            document.getElementById('resUnits').innerText = Math.round(units).toLocaleString();
+            document.getElementById('results').style.display = 'block';
+        } else {
+            alert("সবগুলো ঘরে সঠিক তথ্য দিন!");
+        }
+    }
+
+    function resetCalc() {
+        document.getElementById('results').style.display = 'none';
+        document.getElementById('accSize').value = "44";
+        document.getElementById('riskRatio').value = "3";
+        document.getElementById('slPips').value = "10";
+    }
+</script>
+
+</body>
+</html>
